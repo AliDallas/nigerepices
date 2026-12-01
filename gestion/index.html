@@ -2070,13 +2070,13 @@ async function savePack(){
   await S.put('produits',o);closeModal();toast('Package enregistré');
 }
 /* ---------- feuille de livraison ---------- */
-var LV={date:'',all:false,sel:{},nom:'',init:false};
+var LV={date:'',only:false,sel:{},nom:'',init:false};
 function ordRef(o){return 'CMD-'+String(o.id).slice(-5).toUpperCase()}
 function ordItems(o){return sumBy(o.lignes||[],function(l){return l.qte*l.prix})}
 function livrList(){
   return data.commandes.filter(function(o){
     if(o.statut==='Annulée'||o.statut==='Livrée')return false;
-    return LV.all||(o.livraison?o.livraison===LV.date:o.date===LV.date)
+    return !LV.only||(o.livraison?o.livraison===LV.date:o.date===LV.date)
   }).sort(function(a,b){return a.ts-b.ts});
 }
 function livrModal(){
@@ -2085,8 +2085,8 @@ function livrModal(){
   var ids={};L.forEach(function(o){ids[o.id]=1});Object.keys(LV.sel).forEach(function(k){if(!ids[k])delete LV.sel[k]});
   var nsel=L.filter(function(o){return LV.sel[o.id]}).length;
   var tot=sumBy(L.filter(function(o){return LV.sel[o.id]}),function(o){return ordItems(o)+(o.frais||0)-(o.acompte||0)});
-  modal('<h2>Feuille de livraison</h2><p class="muted">Cochez les commandes à confier au livreur. La feuille A4 imprimée contient le détail de chaque commande, une case pour la livraison, les cases payée / non payée et le total à vous remettre.</p><div class="form g2"><label>Date des commandes<input id="lv-date" class="in" type="date" data-in="lvdate" value="'+LV.date+'"></label><label>Nom du livreur<input id="lv-nom" class="in" autocomplete="off" placeholder="Ex. Moussa Traoré" value="'+esc(LV.nom)+'"></label></div><label class="chk"><input id="lv-all" type="checkbox" data-in="lvall" '+(LV.all?'checked':'')+'> Afficher toutes les commandes à livrer, quelle que soit la date</label><div class="actions"><button class="btn ghost sm" data-act="lv-allsel">Tout cocher</button><button class="btn ghost sm" data-act="lv-none">Tout décocher</button></div>'+
-  (L.length?L.map(function(o){var t=ordItems(o)+(o.frais||0);return '<label class="row" style="cursor:pointer"><input type="checkbox" style="width:20px;height:20px" data-act="lv-tog" data-id="'+o.id+'" '+(LV.sel[o.id]?'checked':'')+'><div class="grow"><strong>'+esc(o.clientNom||'Client')+'</strong><div class="muted">'+ordRef(o)+' · '+esc(o.adresse||'adresse non indiquée')+' · '+o.lignes.length+' article'+(o.lignes.length>1?'s':'')+' · '+esc(o.statut)+'</div></div><strong>'+money(t)+'</strong></label>'}).join(''):'<p class="muted">Aucune commande à livrer à cette date. Choisissez une autre date ou affichez toutes les commandes.</p>')+
+  modal('<h2>Feuille de livraison</h2><p class="muted">Toutes les commandes en attente sont affichées, les plus anciennes en premier. Cochez celles que vous confiez au livreur. La feuille A4 imprimée contient le détail de chaque commande, une case pour la livraison, les cases payée / non payée et le total à vous remettre.</p><div class="form g2"><label>Date de la feuille<input id="lv-date" class="in" type="date" data-in="lvdate" value="'+LV.date+'"></label><label>Nom du livreur<input id="lv-nom" class="in" autocomplete="off" placeholder="Ex. Moussa Traoré" value="'+esc(LV.nom)+'"></label></div><label class="chk"><input id="lv-all" type="checkbox" data-in="lvall" '+(LV.only?'checked':'')+'> Afficher seulement les commandes de cette date</label><div class="actions"><button class="btn ghost sm" data-act="lv-allsel">Tout cocher</button><button class="btn ghost sm" data-act="lv-none">Tout décocher</button></div>'+
+  (L.length?L.map(function(o){var t=ordItems(o)+(o.frais||0);return '<label class="row" style="cursor:pointer"><input type="checkbox" style="width:20px;height:20px" data-act="lv-tog" data-id="'+o.id+'" '+(LV.sel[o.id]?'checked':'')+'><div class="grow"><strong>'+esc(o.clientNom||'Client')+'</strong><div class="muted">'+ordRef(o)+' · commande du '+fdstr(o.date)+' · '+esc(o.adresse||'adresse non indiquée')+' · '+o.lignes.length+' article'+(o.lignes.length>1?'s':'')+' · '+esc(o.statut)+'</div></div><strong>'+money(t)+'</strong></label>'}).join(''):'<p class="muted">Aucune commande en attente de livraison.</p>')+
   '<div class="note"><strong>'+nsel+'</strong> commande'+(nsel>1?'s':'')+' sélectionnée'+(nsel>1?'s':'')+' · total attendu <strong>'+money(tot)+'</strong></div><div class="actions"><span class="sp"></span><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="lv-print" '+(nsel?'':'disabled')+'>Imprimer la feuille livreur</button></div>');
 }
 function makeLivrPDF(L,info){
@@ -3063,7 +3063,7 @@ document.addEventListener('input',function(e){
     case 'pm':pmInfo();break;
     case 'pki':pkInfo();break;
     case 'lvdate':LV.nom=val('lv-nom');LV.date=t.value||today();livrModal();break;
-    case 'lvall':LV.nom=val('lv-nom');LV.all=t.checked;livrModal();break;
+    case 'lvall':LV.nom=val('lv-nom');LV.only=t.checked;livrModal();break;
     case 'rfq':rfInfo();break;
     case 'clq':clInfo();break;
     case 'prodc':prodInfo();break;
