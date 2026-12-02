@@ -710,7 +710,7 @@ function webOrderRec(id,o){
   var items=sumBy(L,function(l){return l.qte*l.prix}),zone=String(o.zone||'').slice(0,60),frais=0,fe=false;
   if(o.mode==='livraison'){var ff=feeFor(zone,items);if(ff===null){frais=Math.max(0,+o.frais||0);fe=true}else{frais=ff;if(Math.round(frais)!==Math.round(+o.frais||0))fe=true}}
   var total=items+frais;
-  var note=['Commande web '+String(o.ref||'').slice(0,24),o._adm?'Saisie par l’administrateur':'',o.acces==='pro'?'Accès professionnel (prix de gros)':'',o.mode==='livraison'?'Livraison':'Retrait en boutique',String(o.note||'').slice(0,300)].filter(Boolean).join(' · ');
+  var note=['Commande web '+String(o.ref||'').slice(0,24),o._adm?'Saisie par l’administrateur':'',o.acces==='pro'?'Accès professionnel (prix de gros)':'',o.mode==='livraison'?'Livraison'+(o.ftbd?' (frais à déterminer avec le livreur)':''):'Retrait en boutique',String(o.note||'').slice(0,300)].filter(Boolean).join(' · ');
   return {id:id,ts:+o.ts||Date.now(),date:today(),clientId:cl?cl.id:'',clientNom:cl?cl.nom:String(o.nom||'Client web').slice(0,80),tel:tel,adresse:String(o.adresse||'').slice(0,200),note:note,type:(o.acces==='pro'?'Gros':'Détail'),lignes:L,total:total,frais:frais,zone:zone,modeLiv:o.mode==='livraison'?'livraison':'retrait',livraison:/^\d{4}-\d{2}-\d{2}$/.test(o.liv||'')?o.liv:'',acompte:0,statut:'Nouvelle',web:true,ref:String(o.ref||'').slice(0,24),ecart:hors||fe||Math.round(total)!==Math.round(+o.total||0)};
 }
 function visitAdd(V,o){
